@@ -21,11 +21,11 @@ SERVICO_PADRAO = "dropbox" if TESTE else "onedrive"
 
 # ---------------------------------------------------------------------------
 # Chaves dos serviços. São públicas, não são senha.
-# São as mesmas do Ganhos App (o cadastro na Microsoft e no Dropbox é seu).
-# Se quiser um cadastro só do Controle Financeiro, troque aqui.
+# Dropbox: cadastro próprio do Controle Financeiro.
+# OneDrive: ainda é o cadastro do Ganhos App (trocar quando criar o da Microsoft).
 # ---------------------------------------------------------------------------
 ONEDRIVE_CLIENT_ID = "a93b8217-1a1d-476c-8055-9f0624b89dd1"
-DROPBOX_APP_KEY = "hj1iguvqo7i4v57"
+DROPBOX_APP_KEY = "5o8yjva7dum14zy"   # app "Controle Financeiro" no Dropbox
 
 SERVICOS = ("onedrive", "dropbox", "nenhum")
 NOMES_SERVICO = {"onedrive": "OneDrive", "dropbox": "Dropbox", "nenhum": "Nenhum"}
