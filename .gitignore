@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+celular/.buildozer/
+celular/bin/
+celular/build.log
