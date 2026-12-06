@@ -1,12 +1,7 @@
 name: Gerar APK do celular
 
-# Gera os dois apps de uma vez:
-#   app-controle-financeiro-teste.apk   -> "Controle Financeiro Teste" (Dropbox, pasta Controle Financeiro/celular_teste)
-#   app-controle-financeiro-oficial.apk -> "Controle Financeiro"       (OneDrive, pasta Controle Financeiro/celular)
-# Os dois podem ficar instalados juntos no celular (pacotes diferentes).
-
 on:
-  workflow_dispatch:        # botão "Run workflow" na aba Actions
+  workflow_dispatch:
   push:
     paths:
       - "celular/**"
@@ -46,8 +41,6 @@ jobs:
           sed -i 's/^title = .*/title = Controle Financeiro/' buildozer.spec
           sed -i 's/^package.name = .*/package.name = controlefinanceiro/' buildozer.spec
           sed -i 's/icone_teste.png/icone_oficial.png/; s/abertura_teste.png/abertura_oficial.png/' buildozer.spec
-          grep -n "^TESTE" nucleo/config.py
-          grep -n "^title\|^package.name\|filename" buildozer.spec
 
       - name: Cache do buildozer
         uses: actions/cache@v5
@@ -61,7 +54,16 @@ jobs:
       - name: Gerar APK
         working-directory: celular
         run: |
-          yes | buildozer android debug > build.log 2>&1 || { echo "===== ULTIMAS LINHAS ====="; tail -n 150 build.log; exit 1; }
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          if yes | buildozer android debug > build.log 2>&1; then
+            echo "APK gerado na primeira tentativa"
+          elif grep -q "Aidl not found" build.log; then
+            echo "Instalando build-tools 34.0.0 e tentando de novo..."
+            yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" > sdk.log 2>&1 || { tail -n 40 sdk.log; exit 1; }
+            yes | buildozer android debug > build.log 2>&1 || { echo "===== ULTIMAS LINHAS ====="; tail -n 150 build.log; exit 1; }
+          else
+            echo "===== ULTIMAS LINHAS ====="; tail -n 150 build.log; exit 1
+          fi
           tail -n 20 build.log
 
       - uses: actions/upload-artifact@v6
@@ -72,9 +74,7 @@ jobs:
 
       - name: Nome curto do APK
         working-directory: celular/bin
-        run: |
-          mv *.apk app-controle-financeiro-${{ matrix.variante }}.apk
-          ls -l
+        run: mv *.apk app-controle-financeiro-${{ matrix.variante }}.apk
 
       - uses: actions/upload-artifact@v6
         with:
