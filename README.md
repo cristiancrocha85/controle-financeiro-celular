@@ -1,0 +1,62 @@
+# Controle Financeiro — app do celular
+
+App Android para lançar despesas, receitas, transferências e compras no cartão pelo
+celular. Os lançamentos vão para uma pasta na nuvem (OneDrive ou Dropbox) e o programa
+do PC importa. O celular mostra os saldos que o PC manda e, enquanto o PC não confirma,
+o **saldo previsto** em âmbar.
+
+Mesma base do Ganhos App (Python + Kivy, APK gerado pelo GitHub).
+
+## Duas versões
+
+| | Teste | Oficial |
+|---|---|---|
+| Nome no celular | Controle Financeiro Teste | Controle Financeiro |
+| Pacote | `com.controlefinanceiro.controlefinanceiroteste` | `com.controlefinanceiro.controlefinanceiro` |
+| Ícone | carteira com faixa **TESTE** | carteira |
+| Nuvem (padrão) | Dropbox | OneDrive |
+| Pasta | `Controle Financeiro/celular_teste` | `Controle Financeiro/celular` |
+
+As duas podem ficar instaladas juntas. Use a de Teste primeiro; quando estiver tudo certo,
+passe para a Oficial.
+
+## Gerar os APKs (GitHub)
+
+1. Crie um repositório no GitHub (ex.: `controle-financeiro-celular`) e envie esta pasta.
+2. A cada envio que mexe em `celular/` o GitHub gera os dois APKs sozinho. Para gerar sem
+   mudar nada: aba **Actions** → **Gerar APK do celular** → **Run workflow**.
+3. No fim (uns 20–30 min na primeira vez), abra a execução e baixe os artefatos
+   **app-controle-financeiro-teste** e **app-controle-financeiro-oficial**. Cada um é um .zip com o APK de mesmo nome (`app-controle-financeiro-teste.apk` / `app-controle-financeiro-oficial.apk`).
+4. Passe o APK para o celular e instale (o Android pede para permitir "fontes desconhecidas").
+
+Para subir uma versão nova: troque o número em `celular/nucleo/versao.py` (e as novidades).
+
+## Pastas
+
+```
+celular/
+  main.py            abre o app (no Teste grava Download/controle_financeiro_log.txt)
+  tela.py            o app: navegação, sincronização, correções
+  nucleo/            regras sem tela (dá para testar no PC)
+    config.py        TESTE = True/False, pastas, listas padrão
+    fila.py          lançamentos na fila / enviados / resumo do PC
+    saldo.py         saldo previsto, faturas, previsão da correção
+    armazenamento.py OneDrive e Dropbox
+  ui/                telas (Início, Lançar, Histórico, Corrigir, Ajustes) e cores
+  assets/            ícones, abertura, fontes
+ferramentas/gerar_imagens.py   refaz os ícones (pode usar o ícone do PC: assets/logo_origem.png)
+testes/teste_nucleo.py         testa o caminho celular → nuvem → PC → celular
+PROTOCOLO.md                   formato dos arquivos que o programa do PC precisa ler e gravar
+```
+
+## Testar no PC
+
+```
+python testes/teste_nucleo.py
+```
+
+## O que falta no PC
+
+O programa WPF precisa importar `pendentes/*.json` e gravar `resumo.json`, como está em
+[PROTOCOLO.md](PROTOCOLO.md). Até lá o app já funciona para lançar (os lançamentos ficam
+esperando na pasta), mas os saldos mostrados partem de zero.

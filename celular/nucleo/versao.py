@@ -1,0 +1,15 @@
+# Versão do app do celular. O buildozer.spec lê este número (version.regex),
+# então o APK e o que aparece no app são sempre iguais. Suba a cada mudança.
+__version__ = "1.0.0"
+
+NOVIDADES = {
+    "1.0.0": [
+        "Primeira versão: Início, Lançar, Histórico, Corrigir e Ajustes",
+        "Despesa, receita, transferência e compra no cartão (com parcelas)",
+        "Forma de pagamento: Pix, débito, dinheiro, boleto e transferência",
+        "Saldo previsto na hora (em âmbar até o PC confirmar)",
+        "Previsão dos saldos ao corrigir ou excluir um lançamento",
+        "Funciona sem internet: os lançamentos ficam na fila e vão depois",
+        "Tema claro, escuro e automático",
+    ],
+}
