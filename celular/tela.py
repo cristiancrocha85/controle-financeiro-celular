@@ -81,7 +81,7 @@ class ControleFinanceiroApp(App):
         Window.softinput_mode = "below_target"
         Window.bind(on_keyboard=self._tecla)
         self._montar_telas("inicio")
-        Clock.schedule_once(lambda dt: self.sincronizar(), 0.6)
+        # não sincroniza sozinho: só quando puxar a tela do Início para baixo
         # lembretes de vencimento: pede a permissão (Android 13+) e agenda com o resumo guardado
         Clock.schedule_once(lambda dt: notificacoes.pedir_permissao(), 1.5)
         Clock.schedule_once(lambda dt: self.agendar_lembretes(), 2.0)
@@ -198,9 +198,8 @@ class ControleFinanceiroApp(App):
             self.mensagem("Lançamento excluído" if excluir else "Valor corrigido")
         else:
             self.fila.adicionar(criar_correcao(item, excluir, valor_certo))
-            self.mensagem("Correção enviada para o PC")
+            self.mensagem("Correção na fila: puxe o Início para enviar ao PC")
         self.atualizar_telas()
-        self.sincronizar()
 
     def agendar_lembretes(self):
         """Notificações de vencimento (véspera e dia, às 9h) a partir do último resumo do PC."""
@@ -254,7 +253,7 @@ class ControleFinanceiroApp(App):
 
     # -- sincronização -------------------------------------------------------------
     def _paineis(self):
-        return (self.t_inicio.painel, self.t_hist.painel)
+        return (self.t_inicio.painel,)
 
     def sincronizar(self, manual=False, depois=None):
         if self._sincronizando:
@@ -311,7 +310,7 @@ class ControleFinanceiroApp(App):
         return True
 
     def on_resume(self):
-        Clock.schedule_once(lambda dt: self.sincronizar(), 0.3)
+        pass                      # não sincroniza sozinho ao voltar para o app
 
 
 def tela_de_erro(texto_erro, pasta=None):

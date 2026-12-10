@@ -392,9 +392,9 @@ class PainelAtualizavel(FloatLayout):
     """
     LIMITE = 90       # dp que precisa puxar
 
-    def __init__(self, tema, ao_atualizar, **kw):
+    def __init__(self, tema, ao_atualizar=None, **kw):
         super().__init__(**kw)
-        self.ao_atualizar = ao_atualizar
+        self.ao_atualizar = ao_atualizar      # None: só rola, não atualiza ao puxar
         self.rolagem = ScrollView(do_scroll_x=False, bar_width=dp(3), size_hint=(1, 1),
                                   pos_hint={"x": 0, "y": 0})
         self.conteudo = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(12),
@@ -418,7 +418,8 @@ class PainelAtualizavel(FloatLayout):
         return self.rolagem.scroll_y >= 0.995 or self.conteudo.height <= self.rolagem.height
 
     def on_touch_down(self, touch):
-        if self.collide_point(*touch.pos) and not self._atualizando and self.no_topo():
+        if (self.ao_atualizar and self.collide_point(*touch.pos) and not self._atualizando
+                and self.no_topo()):
             touch.ud["puxar_de"] = touch.y
         return super().on_touch_down(touch)
 

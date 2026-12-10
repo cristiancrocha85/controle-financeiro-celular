@@ -549,8 +549,7 @@ class TelaNovo(Screen):
                      if lanc["tipo"] in ("despesa", "receita", "transferencia")
                      else f"Compra salva: {formatar(lanc['valor_centavos'])}")
         app.ir("inicio")
-        app.atualizar_telas()
-        app.sincronizar()
+        app.atualizar_telas()          # vai para o PC quando puxar a tela do Início
 
 
 # ---------------------------------------------------------------------------
@@ -564,7 +563,7 @@ class TelaHistorico(Screen):
         self.app = app
         self.filtro = "todos"
         raiz = BoxLayout(orientation="vertical")
-        self.painel = PainelAtualizavel(app.tema, ao_atualizar=lambda: app.sincronizar(manual=True))
+        self.painel = PainelAtualizavel(app.tema)          # só o Início atualiza ao puxar
         raiz.add_widget(self.painel)
         raiz.add_widget(navegacao(app, "historico"))
         self.add_widget(raiz)
@@ -839,8 +838,7 @@ class TelaConfig(Screen):
             ln.add_widget(rotulo_linha(valor, 14, cor, negrito=True, alinhar="right", size_hint_x=None,
                                        width=dp(110)))
             env.add_widget(ln)
-        env.add_widget(Botao("Enviar e atualizar agora", ao_tocar=lambda: app.sincronizar(manual=True),
-                             cor_fundo=t["verde"], cor_texto=(1, 1, 1, 1), altura=46))
+        env.add_widget(rotulo("Para enviar e atualizar, puxe a tela do Início para baixo.", 12, t["fraco"]))
         c.add_widget(env)
 
         # Versão do app
@@ -950,7 +948,6 @@ class TelaConfig(Screen):
     def _fim_login(self, msg):
         self.atualizar(msg)
         self.app.atualizar_telas()
-        self.app.sincronizar()
 
     def confirmar_dropbox(self):
         codigo = self.codigo.text
