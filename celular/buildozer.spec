@@ -22,7 +22,11 @@ android.presplash_color = #F4F6F8
 orientation = portrait
 fullscreen = 0
 
-android.permissions = INTERNET
+android.permissions = INTERNET, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED
+
+# Lembretes de vencimento: o receiver em Java (java/...) e o gancho que o registra no manifesto
+android.add_src = java
+p4a.hook = p4a_hook.py
 android.api = 34
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
