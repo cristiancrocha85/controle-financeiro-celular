@@ -1,5 +1,9 @@
 name: Gerar APK do celular
 
+# A cada envio que mexe em celular/, gera os dois APKs (Teste e Oficial).
+# Na branch main, se a versão (celular/nucleo/versao.py) ainda não tem Release, publica a
+# Release "vX.Y.Z" com os dois APKs: é dela que o app baixa a atualização automática.
+
 on:
   workflow_dispatch:
   push:
@@ -42,6 +46,11 @@ jobs:
           sed -i 's/^package.name = .*/package.name = controlefinanceiro/' buildozer.spec
           sed -i 's/icone_teste.png/icone_oficial.png/; s/abertura_teste.png/abertura_oficial.png/' buildozer.spec
 
+      - name: Chave fixa de assinatura (atualização instala por cima)
+        run: |
+          mkdir -p ~/.android
+          cp chave/debug.keystore ~/.android/debug.keystore
+
       - name: Cache do buildozer
         uses: actions/cache@v5
         with:
@@ -66,6 +75,15 @@ jobs:
           fi
           tail -n 20 build.log
 
+      - name: Conferir lembretes no APK
+        working-directory: celular/bin
+        run: |
+          if unzip -p *.apk 'classes*.dex' | grep -q "AvisoReceiver"; then
+            echo "AvisoReceiver dentro do APK"
+          else
+            echo "AvisoReceiver NAO entrou no APK"; exit 1
+          fi
+
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
@@ -80,3 +98,54 @@ jobs:
         with:
           name: app-controle-financeiro-${{ matrix.variante }}
           path: celular/bin/app-controle-financeiro-${{ matrix.variante }}.apk
+
+  publicar:
+    needs: apk
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Versão e novidades
+        id: versao
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, "celular")
+          from nucleo.versao import __version__, NOVIDADES
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"versao={__version__}\n")
+          with open("novidades.md", "w", encoding="utf-8") as f:
+              for n in NOVIDADES.get(__version__, []):
+                  f.write(f"- {n}\n")
+          PY
+
+      - name: Já existe Release desta versão?
+        id: existe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.versao.outputs.versao }}" > /dev/null 2>&1; then
+            echo "sim=true" >> "$GITHUB_OUTPUT"
+            echo "A Release v${{ steps.versao.outputs.versao }} já existe: nada a publicar (suba a versão em nucleo/versao.py)"
+          else
+            echo "sim=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v7
+        if: steps.existe.outputs.sim == 'false'
+        with:
+          path: apks
+          merge-multiple: true
+
+      - name: Publicar Release
+        if: steps.existe.outputs.sim == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la apks
+          gh release create "v${{ steps.versao.outputs.versao }}" \
+            apks/app-controle-financeiro-teste.apk apks/app-controle-financeiro-oficial.apk \
+            --title "v${{ steps.versao.outputs.versao }}" --notes-file novidades.md --target "${{ github.sha }}"

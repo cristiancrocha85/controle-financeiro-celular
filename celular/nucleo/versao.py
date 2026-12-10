@@ -6,6 +6,7 @@ NOVIDADES = {
     "1.0.2": [
         "Notificação dos vencimentos: na véspera e no dia (às 9h), com o app fechado",
         "Vale para as contas a pagar e as faturas dos cartões que o PC manda",
+        "Atualização automática: ao abrir, o app avisa quando sai versão nova e baixa pelo GitHub",
     ],
     "1.0.1": [
         "Login do Dropbox com o nome Controle Financeiro (antes aparecia Ganhos App)",

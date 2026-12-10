@@ -8,6 +8,7 @@ resumo.json, somando na hora (em âmbar) o que o PC ainda não confirmou.
 
 import os
 import threading
+import webbrowser
 from datetime import datetime
 
 from kivy.app import App
@@ -19,7 +20,8 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import NoTransition, ScreenManager
 
 from nucleo import armazenamento as arm
-from nucleo import lembretes, saldo
+from nucleo import atualizacao, lembretes, saldo
+from nucleo.http import Sessao
 from nucleo.config import (DROPBOX_APP_KEY, NOME_APP, NOMES_SERVICO, ONEDRIVE_CLIENT_ID, PASTA_REMOTA,
                            Config)
 from nucleo.fila import Fila, Resumo, criar_correcao
@@ -83,6 +85,8 @@ class ControleFinanceiroApp(App):
         # lembretes de vencimento: pede a permissão (Android 13+) e agenda com o resumo guardado
         Clock.schedule_once(lambda dt: notificacoes.pedir_permissao(), 1.5)
         Clock.schedule_once(lambda dt: self.agendar_lembretes(), 2.0)
+        # versão nova do app no GitHub?
+        Clock.schedule_once(lambda dt: self.procurar_atualizacao(), 4.0)
 
     def _montar_telas(self, abrir):
         self.tema = Tema(self.config_app.tema)
@@ -204,6 +208,49 @@ class ControleFinanceiroApp(App):
             notificacoes.atualizar(lembretes.montar(self.resumo.ler()))
         except Exception as e:
             log(f"lembretes: {e!r}")
+
+    # -- atualização do app (Releases do GitHub) --------------------------------------
+    def procurar_atualizacao(self, manual=False):
+        if getattr(self, "_procurando_versao", False):
+            return
+        self._procurando_versao = True
+        if manual:
+            self.mensagem("Procurando versão nova…")
+
+        def trabalho():
+            nova = atualizacao.verificar(Sessao())
+            self._resposta_atualizacao(nova, manual)
+
+        threading.Thread(target=trabalho, daemon=True).start()
+
+    @mainthread
+    def _resposta_atualizacao(self, nova, manual):
+        self._procurando_versao = False
+        if not nova:
+            if manual:
+                self.avisar("Atualização", "Você já está na versão mais nova do app.")
+            return
+        hoje = datetime.now().date().isoformat()
+        adiada = self.config_app.dados.get("atualizacao_adiada") or {}
+        if not manual and adiada.get("versao") == nova["versao"] and adiada.get("data") == hoje:
+            return                                   # já disse "Depois" hoje para esta versão
+
+        def depois():
+            self.config_app.dados["atualizacao_adiada"] = {"versao": nova["versao"], "data": hoje}
+            try:
+                self.config_app.salvar()
+            except OSError:
+                pass
+
+        notas = nova["notas"].replace("[", "(").replace("]", ")")   # colchete é marcação no Kivy
+        if len(notas) > 500:
+            notas = notas[:500] + "…"
+        texto = (f"Saiu a versão {nova['versao']} do app.\n\n" + (notas + "\n\n" if notas else "") +
+                 "Toque em Atualizar: o celular baixa o arquivo; depois toque nele para instalar "
+                 "por cima. Seus lançamentos e a conexão com a nuvem continuam.")
+        self.perguntar("Atualização disponível", texto,
+                       [("Atualizar", lambda: webbrowser.open(nova["url"]), "principal"),
+                        ("Depois", depois, "normal")])
 
     # -- sincronização -------------------------------------------------------------
     def _paineis(self):
