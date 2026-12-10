@@ -843,6 +843,15 @@ class TelaConfig(Screen):
                              cor_fundo=t["verde"], cor_texto=(1, 1, 1, 1), altura=46))
         c.add_widget(env)
 
+        # Versão do app
+        c.add_widget(rotulo_secao("Versão do app", t))
+        sec_v = Caixa(t["card"], 16, borda=t["borda"], padding=dp(14), spacing=dp(8))
+        sec_v.add_widget(rotulo(f"Você está na versão {__version__}. Ao abrir, o app procura versão nova "
+                                "sozinho.", 13, t["texto"]))
+        sec_v.add_widget(Botao("Procurar atualização", ao_tocar=lambda: app.procurar_atualizacao(manual=True),
+                               cor_fundo=t["card2"], cor_texto=t["texto"], altura=44))
+        c.add_widget(sec_v)
+
         # Aparência
         c.add_widget(rotulo_secao("Aparência", t))
         sec2 = Caixa(t["card"], 16, borda=t["borda"], padding=dp(14), spacing=dp(8))

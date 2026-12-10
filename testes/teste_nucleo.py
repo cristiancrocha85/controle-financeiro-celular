@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "celular"))
 
 from nucleo import armazenamento as arm                                  # noqa: E402
-from nucleo import lembretes, saldo                                      # noqa: E402
+from nucleo import atualizacao, lembretes, saldo                         # noqa: E402
 from nucleo.config import Config                                         # noqa: E402
 from nucleo.fila import Fila, Resumo, criar_correcao, criar_lancamento   # noqa: E402
 from nucleo.valores import formatar                                      # noqa: E402
@@ -227,6 +227,21 @@ class TesteLembretes(unittest.TestCase):
         self.assertTrue(ls[2]["texto"].startswith("R$ 180,00"))
         self.assertEqual(len({x["id"] for x in ls}), len(ls))
         self.assertEqual(lembretes.montar(None), [])
+
+
+class TesteAtualizacao(unittest.TestCase):
+    def test_interpretar(self):
+        rel = {"tag_name": "v9.1.0", "body": "- novidade",
+               "assets": [{"name": "app-controle-financeiro-teste.apk", "browser_download_url": "https://x/t.apk"},
+                          {"name": "app-controle-financeiro-oficial.apk", "browser_download_url": "https://x/o.apk"}]}
+        nova = atualizacao.interpretar(rel, atual="1.0.2")
+        self.assertEqual(nova["versao"], "9.1.0")
+        self.assertEqual(nova["url"], "https://x/t.apk")          # os testes rodam com TESTE = True
+        self.assertIsNone(atualizacao.interpretar(rel, atual="9.1.0"))
+        self.assertIsNone(atualizacao.interpretar(dict(rel, tag_name="v1.0.1"), atual="1.0.2"))
+        self.assertIsNone(atualizacao.interpretar(dict(rel, assets=[]), atual="1.0.2"))
+        self.assertIsNone(atualizacao.interpretar(None))
+        self.assertEqual(atualizacao.versao("v1.2"), (1, 2, 0))
 
 
 if __name__ == "__main__":

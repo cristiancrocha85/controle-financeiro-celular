@@ -29,7 +29,17 @@ passe para a Oficial.
    **app-controle-financeiro-teste** e **app-controle-financeiro-oficial**. Cada um é um .zip com o APK de mesmo nome (`app-controle-financeiro-teste.apk` / `app-controle-financeiro-oficial.apk`).
 4. Passe o APK para o celular e instale (o Android pede para permitir "fontes desconhecidas").
 
-Para subir uma versão nova: troque o número em `celular/nucleo/versao.py` (e as novidades).
+Para subir uma versão nova: troque o número em `celular/nucleo/versao.py` (e as novidades) e
+envie para a branch `main`. O GitHub gera os APKs e publica a Release `vX.Y.Z` com os dois anexados.
+
+## Atualização automática
+
+Ao abrir (e em Ajustes › Procurar atualização), o app consulta a última Release do GitHub. Se a
+versão for mais nova, pergunta se quer atualizar e abre o download do APK da sua versão (Teste ou
+Oficial); depois é só tocar no arquivo baixado para instalar **por cima** — os dados continuam.
+
+Isso só funciona porque todos os APKs são assinados com a mesma chave (`chave/debug.keystore`).
+Não apague essa chave.
 
 ## Pastas
 
