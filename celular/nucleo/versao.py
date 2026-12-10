@@ -1,8 +1,12 @@
 # Versão do app do celular. O buildozer.spec lê este número (version.regex),
 # então o APK e o que aparece no app são sempre iguais. Suba a cada mudança.
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 NOVIDADES = {
+    "1.0.2": [
+        "Notificação dos vencimentos: na véspera e no dia (às 9h), com o app fechado",
+        "Vale para as contas a pagar e as faturas dos cartões que o PC manda",
+    ],
     "1.0.1": [
         "Login do Dropbox com o nome Controle Financeiro (antes aparecia Ganhos App)",
     ],

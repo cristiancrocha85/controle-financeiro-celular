@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "celular"))
 
 from nucleo import armazenamento as arm                                  # noqa: E402
-from nucleo import saldo                                                 # noqa: E402
+from nucleo import lembretes, saldo                                      # noqa: E402
 from nucleo.config import Config                                         # noqa: E402
 from nucleo.fila import Fila, Resumo, criar_correcao, criar_lancamento   # noqa: E402
 from nucleo.valores import formatar                                      # noqa: E402
@@ -198,6 +198,35 @@ class TesteNucleo(unittest.TestCase):
         self.assertFalse(v["tem_resumo"])
         self.assertIn("Nubank · Conta", v["nomes_contas"])
         self.assertIn("Pix", v["formas"])
+
+
+class TesteLembretes(unittest.TestCase):
+    def test_vespera_e_dia(self):
+        from datetime import datetime
+        resumo = {
+            "avisos": [
+                {"descricao": "Luz", "valor_centavos": 18000, "vencimento": "2026-12-07"},
+                {"descricao": "Celular", "valor_centavos": 0, "vencimento": "2026-12-05"},
+                {"descricao": "Velha", "valor_centavos": 100, "vencimento": "2026-12-01"},
+            ],
+            "cartoes": [
+                {"nome": "Nubank", "fatura_centavos": 50000, "vencimento": "2026-12-06"},
+                {"nome": "Inter", "fatura_centavos": 0, "vencimento": "2026-12-06"},
+            ],
+        }
+        ls = lembretes.montar(resumo, agora=datetime(2026, 12, 5, 15, 0))
+        titulos = [x["titulo"] for x in ls]
+        self.assertEqual(titulos, [
+            "Celular vence hoje",
+            "Fatura Nubank vence amanhã",
+            "Luz vence amanhã",
+            "Fatura Nubank vence hoje",
+            "Luz vence hoje",
+        ])
+        self.assertIn("valor a definir", ls[0]["texto"])
+        self.assertTrue(ls[2]["texto"].startswith("R$ 180,00"))
+        self.assertEqual(len({x["id"] for x in ls}), len(ls))
+        self.assertEqual(lembretes.montar(None), [])
 
 
 if __name__ == "__main__":

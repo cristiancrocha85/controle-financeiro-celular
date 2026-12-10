@@ -19,13 +19,14 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import NoTransition, ScreenManager
 
 from nucleo import armazenamento as arm
-from nucleo import saldo
+from nucleo import lembretes, saldo
 from nucleo.config import (DROPBOX_APP_KEY, NOME_APP, NOMES_SERVICO, ONEDRIVE_CLIENT_ID, PASTA_REMOTA,
                            Config)
 from nucleo.fila import Fila, Resumo, criar_correcao
 from ui.componentes import Botao, TelaCarregando, caminho, rotulo
 from ui.tema import Tema, pintar_barras_do_android
 from ui.telas import Pergunta, TelaConfig, TelaCorrigir, TelaHistorico, TelaInicio, TelaNovo
+import notificacoes
 
 LabelBase.register(name="Inter",
                    fn_regular=caminho("fontes", "Inter-Regular.ttf"),
@@ -79,6 +80,9 @@ class ControleFinanceiroApp(App):
         Window.bind(on_keyboard=self._tecla)
         self._montar_telas("inicio")
         Clock.schedule_once(lambda dt: self.sincronizar(), 0.6)
+        # lembretes de vencimento: pede a permissão (Android 13+) e agenda com o resumo guardado
+        Clock.schedule_once(lambda dt: notificacoes.pedir_permissao(), 1.5)
+        Clock.schedule_once(lambda dt: self.agendar_lembretes(), 2.0)
 
     def _montar_telas(self, abrir):
         self.tema = Tema(self.config_app.tema)
@@ -194,6 +198,13 @@ class ControleFinanceiroApp(App):
         self.atualizar_telas()
         self.sincronizar()
 
+    def agendar_lembretes(self):
+        """Notificações de vencimento (véspera e dia, às 9h) a partir do último resumo do PC."""
+        try:
+            notificacoes.atualizar(lembretes.montar(self.resumo.ler()))
+        except Exception as e:
+            log(f"lembretes: {e!r}")
+
     # -- sincronização -------------------------------------------------------------
     def _paineis(self):
         return (self.t_inicio.painel, self.t_hist.painel)
@@ -243,6 +254,8 @@ class ControleFinanceiroApp(App):
         for p in self._paineis():
             p.terminar()
         self.atualizar_telas()
+        if not erro:
+            self.agendar_lembretes()
         if depois:
             depois()
 

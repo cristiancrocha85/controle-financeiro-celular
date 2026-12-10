@@ -49,6 +49,19 @@ testes/teste_nucleo.py         testa o caminho celular → nuvem → PC → celu
 PROTOCOLO.md                   formato dos arquivos que o programa do PC precisa ler e gravar
 ```
 
+## Lembretes de vencimento
+
+Na véspera e no dia do vencimento (às 9h), o celular mostra uma notificação para cada conta a
+pagar e cada fatura de cartão que o PC mandou no `resumo.json`, mesmo com o app fechado.
+
+- `nucleo/lembretes.py` monta a lista (testável no PC).
+- `notificacoes.py` grava `lembretes.json` e chama o Android.
+- `java/com/controlefinanceiro/avisos/AvisoReceiver.java` mostra a notificação e agenda a próxima
+  (AlarmManager); volta a agendar quando o celular reinicia.
+- `p4a_hook.py` registra o receiver no AndroidManifest.xml durante o build.
+
+No Android 13 ou mais novo, o app pede permissão para notificar na primeira vez que abre.
+
 ## Testar no PC
 
 ```
